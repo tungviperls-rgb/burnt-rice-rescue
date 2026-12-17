@@ -9,15 +9,12 @@ import os
 import stat
 
 STEPS = [
-    "1. Move the pot onto a cold, wet folded towel for 1 minute to stop "
-    "the scorch; never stir or scrape, or black flecks will streak the "
-    "good rice.",
-    "2. Holding a rice paddle flat, lift the rice in shallow layers into "
-    "a wide, clean bowl, leaving a finger-thick pale layer above the "
-    "dark crust behind.",
-    "3. Fork-fluff to vent steam, lay plain white bread flat on top, "
-    "cover 5 minutes to absorb smoke, discard the bread, and fluff "
-    "again; add no water.",
+    "1. Pot on cold wet folded towel 1 min to stop scorch; "
+    "never stir/scrape black flecks.",
+    "2. Flat paddle: lift shallow layers to wide bowl; "
+    "leave finger-thick pale buffer on crust.",
+    "3. Fork-fluff to vent; white bread on top, cover 5 min "
+    "to absorb smoke; add no water.",
 ]
 
 
@@ -29,6 +26,7 @@ def main() -> None:
 
     text = "\n".join(STEPS) + "\n"
     assert len(text.strip().splitlines()) == 3, "output must be 3 lines"
+    assert len("\n".join(STEPS)) <= 265, "entry must fit the 280-char gate"
 
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(output_dir, exist_ok=True)
