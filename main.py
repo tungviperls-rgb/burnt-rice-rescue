@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Save the Burnt Rice: A Three-Step Kitchen Rescue.
+"""Save the Burnt Rice: A Three-Step Kitchen Rescue (v2).
 
 Writes exactly three numbered rescue steps to entry.txt inside
 $MAKEFUN_OUTPUT_DIR (falling back to /output), then prints them.
@@ -9,12 +9,12 @@ import os
 import stat
 
 STEPS = [
-    "1. Pot on cold wet folded towel 1 min to stop scorch; "
-    "never stir/scrape black flecks.",
-    "2. Flat paddle: lift shallow layers to wide bowl; "
-    "leave finger-thick pale buffer on crust.",
-    "3. Fork-fluff to vent; white bread on top, cover 5 min "
-    "to absorb smoke; add no water.",
+    "1. Stand pot in 1cm cold water 60s; never stir, tilt lid away "
+    "so smoky drips miss rice.",
+    "2. Paddle top-down to a wide bowl; stop at first tan grains, "
+    "leave 1cm buffer unscraped.",
+    "3. Spread thin, fork-lift 2 min for fluff; bread on top 5 min "
+    "soaks smoke, no water.",
 ]
 
 
@@ -23,11 +23,14 @@ def main() -> None:
     for index, step in enumerate(STEPS, start=1):
         assert step.startswith(f"{index}. "), f"step {index} misnumbered"
         assert "\n" not in step, f"step {index} must be a single line"
+        step.encode("ascii")  # entry must stay plain ASCII
 
-    text = "\n".join(STEPS) + "\n"
-    assert len(text.strip().splitlines()) == 3, "output must be 3 lines"
-    assert len("\n".join(STEPS)) <= 265, "entry must fit the 280-char gate"
+    entry = "\n".join(STEPS)
+    assert len(entry.splitlines()) == 3, "output must be 3 lines"
+    assert 1 <= len(entry) <= 265, "entry must fit the 280-char gate"
+    assert len(entry.encode("utf-8")) <= 265, "entry bytes over gate"
 
+    text = entry + "\n"
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(output_dir, exist_ok=True)
     output_path = os.path.join(output_dir, "entry.txt")
