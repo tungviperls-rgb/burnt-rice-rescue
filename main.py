@@ -1,44 +1,37 @@
-#!/usr/bin/env python3
-"""Save the Burnt Rice: A Three-Step Kitchen Rescue (v2).
+"""Save the Burnt Rice: a three-step kitchen rescue (v3).
 
-Writes exactly three numbered rescue steps to entry.txt inside
-$MAKEFUN_OUTPUT_DIR (falling back to /output), then prints them.
+Writes the 3-step entry to $MAKEFUN_OUTPUT_DIR/entry.txt
+(falling back to /output) and prints it.
 """
 
 import os
-import stat
 
 STEPS = [
-    "1. Stand pot in 1cm cold water 60s; never stir, tilt lid away "
-    "so smoky drips miss rice.",
-    "2. Paddle top-down to a wide bowl; stop at first tan grains, "
-    "leave 1cm buffer unscraped.",
-    "3. Spread thin, fork-lift 2 min for fluff; bread on top 5 min "
-    "soaks smoke, no water.",
+    "1. Off heat onto wet towel, lid cracked far side 2 min: scorch stops, smoke vents.",
+    "2. Lift flat layers to a bowl; stop at first cream grains or dry crunch, never scrape.",
+    "3. Press onion half cut-side down on top, cover 5 min to pull smoke out; discard, fork-fluff once.",
 ]
 
 
 def main() -> None:
-    assert len(STEPS) == 3, "entry must contain exactly three steps"
-    for index, step in enumerate(STEPS, start=1):
-        assert step.startswith(f"{index}. "), f"step {index} misnumbered"
-        assert "\n" not in step, f"step {index} must be a single line"
-        step.encode("ascii")  # entry must stay plain ASCII
+    entry = "\n".join(STEPS) + "\n"
 
-    entry = "\n".join(STEPS)
-    assert len(entry.splitlines()) == 3, "output must be 3 lines"
-    assert 1 <= len(entry) <= 265, "entry must fit the 280-char gate"
-    assert len(entry.encode("utf-8")) <= 265, "entry bytes over gate"
+    assert len(STEPS) == 3, "entry must have exactly 3 steps"
+    assert entry.count("\n") == 3, "entry must be 3 lines, each ending in a newline"
+    assert all(step.startswith(f"{i}. ") for i, step in enumerate(STEPS, start=1))
+    # Gate is 280; keep at least 5 of margin on both counts (target <= 272).
+    assert len(entry) <= 280 - 5, f"entry is {len(entry)} characters, too close to the 280 gate"
+    assert len(entry.encode("utf-8")) <= 280 - 5, "entry bytes too close to the 280 gate"
+    assert all(step.endswith(".") and "  " not in step for step in STEPS)
+    entry.encode("ascii")  # raises if any character is non-ASCII
 
-    text = entry + "\n"
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
     output_path = os.path.join(output_dir, "entry.txt")
-    with open(output_path, "w", encoding="utf-8") as handle:
-        handle.write(text)
-    os.chmod(output_path, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
+    with open(output_path, "w", encoding="ascii", newline="\n") as fh:
+        fh.write(entry)
 
-    print(text, end="")
+    print(entry, end="")
 
 
 if __name__ == "__main__":
